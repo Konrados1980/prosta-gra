@@ -2,6 +2,10 @@
 
 Prosta zręcznościówka w przeglądarce. Lecisz samolotem nad krętą rzeką, omijasz brzegi i wyspy, a przeszkody w wodzie omijasz albo zestrzeliwujesz. Za złapanie złotej gwiazdki (przelotem) dostajesz +25 punktów. Masz 3 życia, a gra z czasem przyspiesza.
 
+## Stan projektu
+
+Projekt zamknięty 30.11.2026 jako ćwiczenie w klubie „PoProstuKoduj” (wersja **3.2 beta**). Gra ma trzy widoki (pod kątem – domyślny, z góry, 3D beta pod klawiszem 3), pory dnia, bonusy, armatki, dźwięki i grę dla 1–4 graczy. Powstała w 44 commitach i 30 zadaniach prowadzonych według zasad z [AGENTS.md](AGENTS.md) i [CLAUDE.md](CLAUDE.md); 26 testów logiki gry (`npm test`), lekcje w [tasks/lessons.md](tasks/lessons.md), pomysły na przyszłość w [ParkingLot.md](ParkingLot.md).
+
 ## Zagraj online
 
 👉 **https://konrados1980.github.io/prosta-gra/**
