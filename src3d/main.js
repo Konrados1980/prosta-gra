@@ -2,6 +2,7 @@
 // Ten plik to moduł ES. Korzysta ze zmiennych i funkcji gry (cam, plane, W, H, pal, stageInfo…),
 // które są wspólne dla wszystkich skryptów strony. Logika gry się nie zmienia – 3D tylko ją pokazuje.
 import * as THREE from '../vendor/three.module.min.js';
+import { createRiver } from './river3d.js';
 
 // --- płótno WebGL pod płótnem 2D (które zostaje na wierzchu z paskiem punktów i napisami)
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -27,6 +28,9 @@ const ground = new THREE.Mesh(new THREE.PlaneGeometry(8000, 8000), new THREE.Mes
 ground.rotation.x = -Math.PI / 2;
 scene.add(ground);
 
+// --- rzeka: warstwy piasku, wody, piany i wysp (src3d/river3d.js)
+const updateRiver = createRiver(THREE, scene);
+
 // Kolor [r, g, b, a] z palety pory dnia -> kolor Three.js
 const col = (target, c) => target.setRGB(c[0] / 255, c[1] / 255, c[2] / 255, THREE.SRGBColorSpace);
 
@@ -51,6 +55,7 @@ function render3d() {
   col(ground.material.color, pal.grass);
   const light = 1 - 0.75 * pal.dark;                         // nocą ciemniej
   sun.intensity = 2.2 * light; skyLight.intensity = 1.1 * light;
+  updateRiver();
 
   // kamera: za samolotem i nad nim, patrzy daleko przed siebie; lekko podąża za samolotem w bok
   const p = to3d(plane.x, toWorldY(plane.y));

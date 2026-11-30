@@ -65,5 +65,19 @@ function declaredNames(text) {
   return parts.map(p => (p.split("=")[0].match(/^\s*([A-Za-z_$][\w$]*)/) || [])[1]).filter(Boolean);
 }
 
+// Moduły trybu 3D (src3d/*.js) sprawdzamy osobno przez „node --check” (src3d/package.json mówi, że to moduły ES)
+const fs = require("fs"), path = require("path"), { spawnSync } = require("child_process");
+const dir3d = path.join(__dirname, "..", "src3d");
+const modules = fs.existsSync(dir3d) ? fs.readdirSync(dir3d).filter(f => f.endsWith(".js")) : [];
+for (const f of modules) {
+  const res = spawnSync(process.execPath, ["--check", path.join(dir3d, f)], { encoding: "utf8" });
+  if (res.status !== 0) {
+    const why = (res.stderr || "").trim().split(/\r?\n/).slice(0, 4).join(" ");
+    console.error(`lint FAIL - src3d/${f}: ${why}`);
+    failed = true;
+  }
+}
+
 if (failed) process.exit(1);
+console.log(`lint PASS - moduły 3D: ${modules.length} (${modules.join(", ")})`);
 console.log(`lint PASS - ${scripts.length} skrypt(y): ${scripts.map(s => s.name).join(", ")}; składnia OK, brak zajętych nazw`);
