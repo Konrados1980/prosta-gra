@@ -12,7 +12,7 @@ Kliknij dwa razy plik `index.html` i gra otworzy się w przeglądarce. Nic nie t
 
 ## Tryb 3D (beta)
 
-Klawisz **3** albo przycisk „3D (beta)” włącza prawdziwe 3D (biblioteka [Three.js](https://threejs.org), licencja MIT, plik w `vendor/`). Na razie to próba: niebo, mgła, ziemia i rzeka (z piaskiem, pianą, głębią i wyspami), a w kolejnych krokach samolot i reszta świata. Logika gry jest ta sama – 3D tylko ją pokazuje. Tryb 3D działa online i przez lokalny serwer (`node scripts/serve.js`); po otwarciu `index.html` z dysku albo na komputerze bez WebGL pojawi się komunikat, a gra 2D działa dalej. Kod 3D jest w `src3d/` (moduły ES).
+Klawisz **3** albo przycisk „3D (beta)” włącza prawdziwe 3D (biblioteka [Three.js](https://threejs.org), licencja MIT, plik w `vendor/`). Na razie to próba: niebo, mgła, ziemia, rzeka (z piaskiem, pianą, głębią i wyspami), samolot (z cieniem i tarczą) oraz proste bryły przeszkód, gwiazdek, bonusów, armatek, kul i pocisków. Drzewa, wybuchy i reszta dojdą później. Logika gry jest ta sama – 3D tylko ją pokazuje. Tryb 3D działa online i przez lokalny serwer (`node scripts/serve.js`); po otwarciu `index.html` z dysku albo na komputerze bez WebGL pojawi się komunikat, a gra 2D działa dalej. Kod 3D jest w `src3d/` (moduły ES).
 
 ## Efekty głębi („trochę 3D”)
 
@@ -96,6 +96,8 @@ Gra to zwykła strona: `index.html` (szkielet), `style.css` (wygląd) i skrypty 
 | [src/perspective.js](src/perspective.js) | widok pod kątem: perspektywa, niebo i horyzont, samolot i chmury w przeliczonym miejscu, przełącznik V |
 | [src/real3d.js](src/real3d.js) | tryb 3D (beta): przełącznik, ładowanie modułu, komunikat, przeliczanie na 3D |
 | [src3d/main.js](src3d/main.js) | scena 3D (Three.js): kamera, światło, niebo, mgła, ziemia |
+| [src3d/plane3d.js](src3d/plane3d.js) | samolot 3D z brył, cień, tarcza |
+| [src3d/objects3d.js](src3d/objects3d.js) | bryły 3D przeszkód, gwiazdek, bonusów, armatek, kul i pocisków |
 | [src3d/river3d.js](src3d/river3d.js) | rzeka w 3D: warstwy piasku, wody, głębi, piany i wysp liczone z riverAt() |
 | [src/stages.js](src/stages.js) | etapy: kolory pór dnia, przejścia, noc z reflektorem, kry, napis „Etap N” |
 | [src/render-world.js](src/render-world.js) | rysowanie trawy, rzeki, plaż, fal, wysp |

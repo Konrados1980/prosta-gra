@@ -3,6 +3,8 @@
 // które są wspólne dla wszystkich skryptów strony. Logika gry się nie zmienia – 3D tylko ją pokazuje.
 import * as THREE from '../vendor/three.module.min.js';
 import { createRiver } from './river3d.js';
+import { createPlane } from './plane3d.js';
+import { createObjects } from './objects3d.js';
 
 // --- płótno WebGL pod płótnem 2D (które zostaje na wierzchu z paskiem punktów i napisami)
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -30,6 +32,9 @@ scene.add(ground);
 
 // --- rzeka: warstwy piasku, wody, piany i wysp (src3d/river3d.js)
 const updateRiver = createRiver(THREE, scene);
+// --- samolot (src3d/plane3d.js) i bryły przeszkód, gwiazdek, bonusów, armatek, kul, pocisków (src3d/objects3d.js)
+const updatePlane = createPlane(THREE, scene);
+const updateObjects = createObjects(THREE, scene);
 
 // Kolor [r, g, b, a] z palety pory dnia -> kolor Three.js
 const col = (target, c) => target.setRGB(c[0] / 255, c[1] / 255, c[2] / 255, THREE.SRGBColorSpace);
@@ -56,11 +61,12 @@ function render3d() {
   const light = 1 - 0.75 * pal.dark;                         // nocą ciemniej
   sun.intensity = 2.2 * light; skyLight.intensity = 1.1 * light;
   updateRiver();
+  updateObjects(updatePlane());
 
   // kamera: za samolotem i nad nim, patrzy daleko przed siebie; lekko podąża za samolotem w bok
   const p = to3d(plane.x, toWorldY(plane.y));
-  camera.position.set(p.x * 0.6, 150, p.z + 230);
-  camera.lookAt(p.x * 0.45, 0, p.z - 420);
+  camera.position.set(p.x * 0.85, 150, p.z + 230);
+  camera.lookAt(p.x * 0.8, 0, p.z - 420);
   ground.position.set(camera.position.x, 0, camera.position.z - 1500);
   sun.position.set(p.x - 300, 500, p.z + 250); sun.target.position.set(p.x, 0, p.z);
 
