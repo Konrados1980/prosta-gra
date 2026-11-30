@@ -324,3 +324,25 @@ test("góry na horyzoncie: bliższe pagórki przesuwają się na boki bardziej n
   assert.ok(r.shiftNear > r.shiftFar, "bliższe pagórki muszą przesuwać się bardziej");
   for (const h of r.maxH) assert.ok(h > 0 && h < r.hz, `góry muszą mieścić się nad horyzontem: ${h}`);
 });
+
+test("3D (beta): domyślnie wyłączone; gdy 3D nie da się wczytać, jest komunikat, a gra 2D działa dalej", async () => {
+  const g = loadGame();
+  assert.equal(g.run("real3d"), false);
+  g.run("menuCount = 1; startFromMenu(); toggleReal3D()");
+  await new Promise(r => setTimeout(r, 20));          // ładowanie modułu kończy się błędem (w Node nie ma przeglądarki)
+  const r = g.run(`
+    const st = { real3d, real3dStatus, msg: real3dMessage };
+    for (let i = 0; i < 30; i++) { update(1 / 60); invuln = 1; draw(); }
+    ({ ...st, state, drew: drawReal3D() })`);
+  assert.equal(r.real3dStatus, "error");
+  assert.equal(r.real3d, false);
+  assert.ok(r.msg.length > 0, "brak komunikatu dla gracza");
+  assert.equal(r.state, "play");
+  assert.equal(r.drew, false);
+});
+
+test("3D (beta): przeliczanie świata gry na współrzędne 3D", () => {
+  const g = loadGame();
+  const r = g.run(`newGame(); cam = 1000; [to3d(W / 2, 1000), to3d(W / 2 + 50, 1300)]`);
+  assert.deepEqual(JSON.parse(JSON.stringify(r)), [{ x: 0, z: 0 }, { x: 50, z: -300 }]);
+});

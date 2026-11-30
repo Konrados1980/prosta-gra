@@ -1,0 +1,4 @@
+{
+  "type": "module",
+  "description": "Kod trybu 3D (beta) – moduły ES; dzięki temu node --check sprawdza je jako moduły"
+}

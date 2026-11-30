@@ -10,6 +10,10 @@ Prosta zręcznościówka w przeglądarce. Lecisz samolotem nad krętą rzeką, o
 
 Kliknij dwa razy plik `index.html` i gra otworzy się w przeglądarce. Nic nie trzeba instalować.
 
+## Tryb 3D (beta)
+
+Klawisz **3** albo przycisk „3D (beta)” włącza prawdziwe 3D (biblioteka [Three.js](https://threejs.org), licencja MIT, plik w `vendor/`). Na razie to próba: niebo, mgła i ziemia, a w kolejnych krokach rzeka, samolot i reszta świata. Logika gry jest ta sama – 3D tylko ją pokazuje. Tryb 3D działa online i przez lokalny serwer (`node scripts/serve.js`); po otwarciu `index.html` z dysku albo na komputerze bez WebGL pojawi się komunikat, a gra 2D działa dalej. Kod 3D jest w `src3d/` (moduły ES).
+
 ## Efekty głębi („trochę 3D”)
 
 Nad samolotem płyną chmury na dwóch wysokościach – przesuwają się szybciej niż ziemia (wyższe najszybciej), a ich cienie suną po ziemi i wodzie. Samolot lekko faluje w górę i w dół: wznosi się, gdy przyspieszasz (↑), i obniża, gdy hamujesz (↓) – im wyżej, tym jest większy, a jego cień dalej. To tylko wygląd: zderzenia działają tak samo na każdej wysokości.
@@ -90,6 +94,8 @@ Gra to zwykła strona: `index.html` (szkielet), `style.css` (wygląd) i skrypty 
 | [src/powerups.js](src/powerups.js) | bonusy: pojawianie się, zbieranie, działanie, ikony, bańka tarczy, liczniki |
 | [src/depth.js](src/depth.js) | efekty głębi: chmury na dwóch wysokościach (paralaksa), ich cienie, wysokość lotu samolotu |
 | [src/perspective.js](src/perspective.js) | widok pod kątem: perspektywa, niebo i horyzont, samolot i chmury w przeliczonym miejscu, przełącznik V |
+| [src/real3d.js](src/real3d.js) | tryb 3D (beta): przełącznik, ładowanie modułu, komunikat, przeliczanie na 3D |
+| [src3d/main.js](src3d/main.js) | scena 3D (Three.js): kamera, światło, niebo, mgła, ziemia |
 | [src/stages.js](src/stages.js) | etapy: kolory pór dnia, przejścia, noc z reflektorem, kry, napis „Etap N” |
 | [src/render-world.js](src/render-world.js) | rysowanie trawy, rzeki, plaż, fal, wysp |
 | [src/render-objects.js](src/render-objects.js) | rysowanie drzew, armatek i przeszkód |

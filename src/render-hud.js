@@ -51,7 +51,8 @@ function overlay(title, lines) {
 
 function draw() {
   ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
-  if (view3d) drawAngled();      // widok pod kątem (src/perspective.js), przełącznik V
+  if (drawReal3D()) { /* świat narysowany w 3D (src3d/main.js), tu tylko pasek i napisy */ }
+  else if (view3d) drawAngled();      // widok pod kątem (src/perspective.js), przełącznik V
   else {
     drawWorld();
     drawCloudShadows();            // cienie chmur na ziemi (src/depth.js)
@@ -62,6 +63,7 @@ function draw() {
     drawPopups();
   }
   if (state === 'play') drawStageBanner();
+  drawReal3DMessage();
   if (state !== 'menu' && state !== 'results') { drawHud(); drawPowerHud(); }
   if (state === 'menu' || state === 'results') { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0, 0, W, H); }
   if (state === 'pause') overlay('Pauza', ['Naciśnij P albo dotknij, aby grać dalej', 'M: menu (zmiana graczy i imion)']);

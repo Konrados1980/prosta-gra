@@ -30,6 +30,7 @@ addEventListener('keydown', e => {
     else if (state === 'results') startRound();
   }
   if (e.code === 'KeyF') toggleFullscreen();
+  if (e.code === 'Digit3' || e.code === 'Numpad3') toggleReal3D();   // tryb 3D (beta) (src/real3d.js)
   if (e.code === 'KeyV') toggleView();            // widok z góry / pod kątem (src/perspective.js)
   if (e.code === 'KeyD') toggleMute();            // włącz / wyłącz dźwięk (src/sound.js)
   // M: powrót do menu (zmiana graczy i imion) z pauzy, między turami albo z wyników
