@@ -32,7 +32,8 @@ function recenterWorld(oldW) {
   const dx = (W - oldW) / 2;
   for (const s of segments) {
     s.c += dx;
-    s.c = Math.max(s.w + 15, Math.min(W - s.w - 15, s.c));   // rzeka musi się zmieścić
+    // rzeka musi się zmieścić; jeśli jest szersza niż całe okno – stawiamy ją na środku
+    s.c = 2 * s.w + 30 > W ? W / 2 : Math.max(s.w + 15, Math.min(W - s.w - 15, s.c));
   }
   for (const list of [obstacles, rings, cannons, balls, bullets, particles, popups, powerups]) {
     for (const o of list || []) { o.x += dx; if (o.bx !== undefined) o.bx += dx; }

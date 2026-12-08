@@ -73,9 +73,12 @@ function drawIce() {
   }
 }
 
-// Zabarwienie całej sceny (zachód, noc) i ciemność z reflektorem samolotu
+// Zabarwienie całej sceny (zachód, noc) i ciemność z reflektorem samolotu.
+// Gdzie świeci reflektor i gdzie na ekranie leży dany punkt, funkcja dostaje w nawiasie
+// (widok pod kątem podaje swoje przeliczenie) – niczego nie podmienia w stanie gry (lekcja 13).
 let fog = null;
-function drawAtmosphere() {
+const sameSpot = (x, y) => ({ x, y });
+function drawAtmosphere(lightX = plane && plane.x, lightY = plane && plane.y, toScreen = sameSpot) {
   if (pal.tint[3] > 0.01) { ctx.fillStyle = rgba(pal.tint); ctx.fillRect(0, 0, W, H); }
   if (pal.dark < 0.01 || !plane) return;
   fog = fog || document.createElement('canvas');
@@ -92,12 +95,12 @@ function drawAtmosphere() {
     g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
     f.fillStyle = g; f.beginPath(); f.arc(0, 0, r, 0, Math.PI * 2); f.fill(); f.restore();
   };
-  light(plane.x, plane.y - 130, 110, 1.8);                       // reflektor przed samolotem
-  light(plane.x, plane.y, 55, 1);                                 // poświata wokół samolotu
+  light(lightX, lightY - 130, 110, 1.8);                       // reflektor przed samolotem
+  light(lightX, lightY, 55, 1);                                 // poświata wokół samolotu
   ctx.drawImage(fog, 0, 0, W, H);
   // ciepłe światło reflektora (dodawane do koloru pod spodem)
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  ctx.translate(plane.x, plane.y - 140); ctx.scale(1, 2);
+  ctx.translate(lightX, lightY - 140); ctx.scale(1, 2);
   const beam = ctx.createRadialGradient(0, 0, 0, 0, 0, 95);
   beam.addColorStop(0, `rgba(255,236,170,${0.4 * pal.dark})`); beam.addColorStop(1, 'rgba(255,236,170,0)');
   ctx.fillStyle = beam; ctx.beginPath(); ctx.arc(0, 0, 95, 0, Math.PI * 2); ctx.fill();
@@ -105,7 +108,7 @@ function drawAtmosphere() {
   // ostrzegające armatki widać też w ciemności (uczciwość)
   for (const c of cannons) {
     const sy = toScreenY(c.wy);
-    if (sy >= 60 && sy <= plane.y - 60 && c.cd < CHARGE_TIME) circle(c.x + c.dir * 20, sy, 6, 'rgba(255,23,68,.9)');
+    if (sy >= 60 && sy <= plane.y - 60 && c.cd < CHARGE_TIME) { const q = toScreen(c.x + c.dir * 20, sy); circle(q.x, q.y, 6 * (q.s || 1), 'rgba(255,23,68,.9)'); }
   }
 }
 

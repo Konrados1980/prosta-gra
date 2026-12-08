@@ -80,15 +80,14 @@ function drawAngled() {
   ctx.fillStyle = fog; ctx.fillRect(0, h0, W, (H - h0) * 0.35);
 
   // 4) samolot (i tarcza) w przeliczonym miejscu, nie spłaszczony; potem chmury i pora dnia
-  const p = project(plane.x, plane.y), real = { x: plane.x, y: plane.y };
+  const p = project(plane.x, plane.y);
   if (state === 'play' || state === 'pause') {
     ctx.save(); ctx.translate(p.x, p.y); ctx.scale(p.s * 1.15, p.s * 1.15); ctx.translate(-plane.x, -plane.y);
     drawPlane(); drawShield();
     ctx.restore();
   }
   drawCloudsAngled();
-  plane.x = p.x; plane.y = p.y;                 // reflektor nocą świeci z miejsca, gdzie widać samolot
-  try { drawAtmosphere(); } finally { plane.x = real.x; plane.y = real.y; }
+  drawAtmosphere(p.x, p.y, project);           // reflektor świeci z miejsca, gdzie widać samolot; armatki w perspektywie
 }
 
 // Góry na horyzoncie: dwie warstwy. Przy skręcaniu samolotu bliższe pagórki przesuwają się na boki

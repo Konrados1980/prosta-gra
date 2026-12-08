@@ -73,3 +73,9 @@ Zapisuj tu powtarzalne problemy ujawnione podczas pracy. Każdy wpis powinien ws
 - **Przyczyna:** test wymagał, żeby w 2 minuty lotu pojawiły się wszystkie rodzaje bonusów, a „życie” wypada rzadko (1 na 9) – w ok. 30% przebiegów go nie było. Przy zadaniu „plan-3d-na-jutro” komendy były połączone tak, że `task:close --result PASS`, commit i push wykonały się mimo `check:project-gates FAIL` (test nie przeszedł).
 - **Reguła:** testy nie mogą zależeć od szczęścia – rzadkie zdarzenia sprawdzaj na dużej liczbie losowań albo ustalonych danych; po `gate:local` zamykaj zadanie tylko, gdy bramka zwróciła kod 0 (np. `npm run gate:local && npm run task:close -- --result PASS`).
 - **Sprawdzenie:** `npm test` uruchomiony 10 razy z rzędu bez błędu; test „bonusy: losowanie” na 3000 losowań.
+
+## 13. Liczenie zmieszane z rysowaniem i niepełny reset nowej gry (audyt, wersja 3.3)
+
+- **Przyczyna:** audyt (Anti-Gravity, przekazany przez Paula Crowa) wskazał, że `drawPlane()` zmieniało wysokość samolotu o stały ułamek na klatkę (na monitorze 120 Hz samolot wznosił się szybciej niż na 60 Hz), widok pod kątem na chwilę podmieniał `plane.x/y` przy rysowaniu reflektora, `newGame()` nie zerowało napisu „Etap N”, a wzór prędkości był skopiowany do `sound.js` (silnik nie słyszał spowolnienia). Nasze testy sprawdzały, *czy* coś działa, ale nie *przy jakim fps* ani czy nowa gra jest „czysta”.
+- **Reguła:** `update(dt)` liczy i zmienia stan, `draw()` tylko czyta i maluje; wszystko, co zależy od czasu, używa `dt`; potrzebne dane podajemy funkcji w nawiasie zamiast chwilowo podmieniać zmienne; nowa gra zeruje każdą zmienną rundy (także napisy); jeden wzór = jedna funkcja (`currentSpeed()`).
+- **Sprawdzenie:** testy „audyt: …” w `tests/game.test.js` (wysokość przy 60 i 120 fps i niezmieniona przez `draw()`, brak napisu po nowej grze, silnik przy spowolnieniu, wyśrodkowana zbyt szeroka rzeka, ukryte płótno 3D) – każdy nie przechodził przed poprawką.

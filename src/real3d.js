@@ -10,9 +10,16 @@ function setReal3dButton() {
   if (btn) btn.textContent = real3d ? '🧊 3D (beta): włączone (3)' : '🧊 3D (beta) (3)';
 }
 
+// Płótno 3D widać tylko w trybie 3D (po wyłączeniu chowamy je zamiast zostawiać pod spodem)
+function showGl() {
+  const gl = document.getElementById('gl');
+  if (gl) gl.style.display = real3d && real3dStatus === 'ready' ? '' : 'none';
+}
+
 function toggleReal3D() {
   real3d = !real3d;
   setReal3dButton();
+  showGl();
   canvas.classList[real3d && real3dStatus === 'ready' ? 'add' : 'remove']('nad3d');
   if (!real3d || real3dStatus === 'ready' || real3dStatus === 'loading') return;
   real3dStatus = 'loading';
@@ -20,7 +27,7 @@ function toggleReal3D() {
   let loading;
   try { loading = import('../src3d/main.js'); } catch (e) { loading = Promise.reject(e); }
   loading.then(() => {
-    real3dStatus = 'ready'; real3dMessage = '';
+    real3dStatus = 'ready'; real3dMessage = ''; showGl();
     canvas.classList[real3d ? 'add' : 'remove']('nad3d');
   }).catch(e => {
     real3dStatus = 'error'; real3d = false; setReal3dButton();

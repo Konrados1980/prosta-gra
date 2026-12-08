@@ -37,7 +37,8 @@ export function createRiver(THREE, scene) {
     isleFoam:  makeStrip(THREE, 1.35, r => r.iw + 6 * Math.min(1, r.iw / 6), r => Math.max(0, r.iw + 6 * Math.min(1, r.iw / 6) - 2.5), mat({ transparent: true, opacity: 0.7 })),
     isleGrass: makeStrip(THREE, 1.5, r => Math.max(0, r.iw - 1), () => 0, mat({})),
   };
-  for (const s of Object.values(strips)) scene.add(s.mesh);
+  const stripList = Object.values(strips);              // lista liczona raz, a nie w każdym wierszu co klatkę
+  for (const s of stripList) scene.add(s.mesh);
 
   // Kolor [r, g, b, a] z palety pory dnia (src/stages.js) -> materiał
   const paint = (m, c) => { m.color.setRGB(c[0] / 255, c[1] / 255, c[2] / 255, THREE.SRGBColorSpace); };
@@ -50,7 +51,7 @@ export function createRiver(THREE, scene) {
     paint(strips.isleGrass.mesh.material, pal.grass);
     for (let i = 0; i < ROWS; i++) {
       const wy = cam - BEHIND + i * STEP, r = riverAt(wy), z = -(wy - cam), cx = r.c - W / 2;
-      for (const s of Object.values(strips)) {
+      for (const s of stripList) {
         const o = s.outer(r), n = Math.min(o, s.inner(r)), p = s.pos, k = i * 12;
         p[k] = cx - o;     p[k + 1] = s.height; p[k + 2] = z;
         p[k + 3] = cx - n; p[k + 4] = s.height; p[k + 5] = z;
@@ -58,6 +59,6 @@ export function createRiver(THREE, scene) {
         p[k + 9] = cx + o; p[k + 10] = s.height; p[k + 11] = z;
       }
     }
-    for (const s of Object.values(strips)) s.mesh.geometry.attributes.position.needsUpdate = true;
+    for (const s of stripList) s.mesh.geometry.attributes.position.needsUpdate = true;
   };
 }

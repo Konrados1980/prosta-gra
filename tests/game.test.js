@@ -326,7 +326,8 @@ test("góry na horyzoncie: bliższe pagórki przesuwają się na boki bardziej n
 });
 
 test("3D (beta): domyślnie wyłączone; gdy 3D nie da się wczytać, jest komunikat, a gra 2D działa dalej", async () => {
-  const g = loadGame();
+  // ciche ostrzeżenia: test celowo wywołuje błąd ładowania, nie chcemy długiego czerwonego śladu w logu
+  const g = loadGame({ extra: { console: { ...console, warn() {} } } });
   assert.equal(g.run("real3d"), false);
   g.run("menuCount = 1; startFromMenu(); toggleReal3D()");
   await new Promise(r => setTimeout(r, 20));          // ładowanie modułu kończy się błędem (w Node nie ma przeglądarki)
@@ -384,4 +385,27 @@ test("audyt: silnik słychać wolniej przy bonusie „Spowolnienie” (jeden wz�
     power.slow = 3; updateEngine(true); const slowed = engine.o.frequency.value;
     ({ normal, slowed })`);
   assert.ok(r.slowed < r.normal, `silnik: zwykle ${r.normal}, przy spowolnieniu ${r.slowed}`);
+});
+
+test("audyt: rzeka szersza niż zwężone okno jest wyśrodkowana", () => {
+  const g = loadGame({ width: 2600, height: 800 });
+  const r = g.run(`
+    resize(); menuCount = 1; startFromMenu();
+    for (let i = 0; i < 60 * 30; i++) { update(1 / 60); plane.x = channelCenter(toWorldY(plane.y)); invuln = 1; }
+    innerWidth = 500; resize();
+    const tooWide = segments.filter(s => 2 * s.w + 30 > W);
+    ({ count: tooWide.length, offCenter: Math.max(0, ...tooWide.map(s => Math.abs(s.c - W / 2))) })`);
+  assert.ok(r.count > 0, "w teście powinny być odcinki szersze niż okno");
+  assert.ok(r.offCenter < 1e-6, `zbyt szeroka rzeka nie jest na środku (przesunięcie ${r.offCenter})`);
+});
+
+test("audyt: płótno 3D jest ukryte po wyłączeniu trybu 3D", () => {
+  const g = loadGame();
+  const r = g.run(`
+    real3dStatus = 'ready';                         // jakby moduł 3D był już wczytany
+    toggleReal3D(); const on = document.getElementById('gl').style.display;
+    toggleReal3D(); const off = document.getElementById('gl').style.display;
+    ({ on, off })`);
+  assert.equal(r.off, "none");
+  assert.notEqual(r.on, "none");
 });
