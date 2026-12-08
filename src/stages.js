@@ -23,6 +23,7 @@ const STAGES = [
 
 let pal = STAGES[0];          // kolory bieżącej klatki (liczone w stageInfo)
 let curStage = 1, stageBanner = null;
+function resetStage() { curStage = 1; stageBanner = null; }   // nowa gra zaczyna od etapu 1, bez starego napisu
 
 const mixArr = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const rgba = c => `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${c[3]})`;

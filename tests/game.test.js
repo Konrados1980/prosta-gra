@@ -346,3 +346,42 @@ test("3D (beta): przeliczanie świata gry na współrzędne 3D", () => {
   const r = g.run(`newGame(); cam = 1000; [to3d(W / 2, 1000), to3d(W / 2 + 50, 1300)]`);
   assert.deepEqual(JSON.parse(JSON.stringify(r)), [{ x: 0, z: 0 }, { x: 50, z: -300 }]);
 });
+
+// ===== Poprawki z audytu (grudzień 2026) =====
+test("audyt: wysokość samolotu nie zależy od liczby klatek na sekundę, a rysowanie jej nie zmienia", () => {
+  const altAfterOneSecond = fps => {
+    const g = loadGame();
+    return g.run(`
+      menuCount = 1; startFromMenu(); obstacles = []; nextSpawn = 1e12; nextCannon = 1e12; nextPowerup = 1e12;
+      plane.alt = 0; keys.ArrowUp = true;
+      for (let i = 0; i < ${fps}; i++) { update(1 / ${fps}); invuln = 1; draw(); }
+      const a = plane.alt; for (let i = 0; i < 10; i++) draw();
+      ({ alt: a, afterDraws: plane.alt })`);
+  };
+  const r60 = altAfterOneSecond(60), r120 = altAfterOneSecond(120);
+  assert.ok(Math.abs(r60.alt - r120.alt) < 0.01, `60 fps: ${r60.alt}, 120 fps: ${r120.alt}`);
+  assert.equal(r60.afterDraws, r60.alt, "draw() zmienił wysokość samolotu");
+});
+
+test("audyt: nowa gra nie pokazuje napisu etapu z poprzedniej rundy", () => {
+  const g = loadGame();
+  const r = g.run(`
+    menuCount = 1; startFromMenu(); cam = STAGE_LENGTH + 5; update(1 / 60);
+    const before = stageBanner && stageBanner.text;
+    newGame(); update(1 / 60);
+    ({ before, after: stageBanner, stage: curStage })`);
+  assert.equal(r.before, "Etap 2");
+  assert.equal(r.after, null, "napis etapu przeszedł do nowej gry");
+  assert.equal(r.stage, 1);
+});
+
+test("audyt: silnik słychać wolniej przy bonusie „Spowolnienie” (jeden wzór na prędkość)", () => {
+  const fa = fakeAudio();
+  const g = loadGame({ extra: { AudioContext: fa.AudioContext } });
+  const r = g.run(`
+    initAudio(); menuCount = 1; startFromMenu();
+    updateEngine(true); const normal = engine.o.frequency.value;
+    power.slow = 3; updateEngine(true); const slowed = engine.o.frequency.value;
+    ({ normal, slowed })`);
+  assert.ok(r.slowed < r.normal, `silnik: zwykle ${r.normal}, przy spowolnieniu ${r.slowed}`);
+});

@@ -78,7 +78,7 @@ function updateEngine(on) {
     engine = { o, g };
   }
   const t = audio.currentTime;
-  const speed = Math.min(110 + cam * 0.012, 300) + (plane ? (H - 40 - plane.y) * 0.35 : 0);
+  const speed = plane ? currentSpeed() : 110;      // ten sam wzór co w grze (src/game.js), ze spowolnieniem
   engine.o.frequency.setTargetAtTime(55 + speed * 0.2, t, 0.1);
   engine.g.gain.setTargetAtTime(on && !muted ? 0.05 : 0, t, 0.08);
 }

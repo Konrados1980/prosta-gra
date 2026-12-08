@@ -51,9 +51,12 @@ function drawClouds() {
 
 // Wysokość lotu (0 = nisko, 1 = wysoko) – tylko wygląd, zderzenia się nie zmieniają.
 // Samolot lekko faluje, wznosi się przy przyspieszaniu (↑) i opada przy hamowaniu (↓).
-function planeAltitude() {
+const ALT_RATE = 3;   // jak szybko samolot dąży do docelowej wysokości (na sekundę)
+// Liczenie: wywoływane z update(dt), więc działa tak samo przy 60 i 120 klatkach na sekundę (lekcja 13)
+function updateAltitude(dt) {
   const target = Math.max(0, Math.min(1,
     0.45 + 0.3 * Math.sin(gt * 0.7) + (plane.boost ? 0.5 : 0) - (keys.ArrowDown ? 0.45 : 0)));
-  plane.alt = plane.alt === undefined ? target : plane.alt + (target - plane.alt) * 0.05;
-  return plane.alt;
+  plane.alt = plane.alt === undefined ? target : plane.alt + (target - plane.alt) * (1 - Math.exp(-ALT_RATE * dt));
 }
+// Rysowanie tylko odczytuje wysokość – nigdy jej nie zmienia
+function planeAltitude() { return plane.alt === undefined ? 0.45 : plane.alt; }

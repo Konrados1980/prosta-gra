@@ -8,10 +8,18 @@ function newGame() {
   plane = { x: W / 2, y: H - 110, roll: 0, boost: 0 };
   invuln = 1.5; nextSpawn = 400;
   resetPowers();
+  resetStage();                     // bez napisu „Etap N” z poprzedniej rundy (src/stages.js)
   state = 'play';
 }
 
 // ===== Logika =====
+// Prędkość lotu świata: rośnie z dystansem, lot „do przodu” (↑) przyspiesza, bonus „spowolnienie” ją połowi.
+// Jedyne miejsce z tym wzorem – korzysta z niego też szum silnika (src/sound.js).
+function currentSpeed() {
+  const base = Math.min(110 + cam * 0.012, 300);
+  return (base + (H - 40 - plane.y) * 0.35) * worldSpeed();
+}
+
 function update(dt) {
   // Sterowanie: lewo/prawo = na boki, góra/dół = do przodu/do tyłu
   const side = 260, fwd = 200;
@@ -45,11 +53,10 @@ function update(dt) {
   plane.px = plane.x;
   plane.y = Math.max(120, Math.min(H - 40, plane.y));
 
-  // Prędkość: rośnie z dystansem, a lot "do przodu" dodatkowo przyspiesza
-  const base = Math.min(110 + cam * 0.012, 300);
-  const speed = base + (H - 40 - plane.y) * 0.35;
+  const speed = currentSpeed();     // jeden wzór dla gry i dźwięku silnika (z bonusem „spowolnienie”)
   const ws = worldSpeed();          // bonus „spowolnienie”: świat leci wolniej (src/powerups.js)
-  cam += speed * ws * dt;
+  cam += speed * dt;
+  updateAltitude(dt);               // wysokość lotu (src/depth.js) – liczona tu, a nie w rysowaniu
   gt += dt;
   score = Math.floor(cam / 10) + bonus;
   updateStage(dt);                // nowy etap = nowa pora dnia (src/stages.js)
@@ -65,7 +72,7 @@ function update(dt) {
   }
   // Pociski lecą w górę; znikają poza ekranem albo nad lądem
   for (const b of bullets) {
-    b.wy += (speed * ws + SHOT_SPEED) * dt;
+    b.wy += (speed + SHOT_SPEED) * dt;
     b.x += (b.vx || 0) * dt;
     if (toScreenY(b.wy) < 34) { b.dead = true; continue; }
     // armatki stoją na brzegu, więc sprawdzamy je przed lądem
