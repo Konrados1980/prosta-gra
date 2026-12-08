@@ -122,6 +122,7 @@ Projekt rozwijamy z AI według stałych zasad zapisanych w repo:
 - [CLAUDE.md](CLAUDE.md) – jak współpracujemy: przebieg zmiany, definicja „gotowe”, format raportu.
 - [tasks/lessons.md](tasks/lessons.md) – wnioski z błędów zamienione w reguły; [ParkingLot.md](ParkingLot.md) – odłożone pomysły.
 - [tasks/todo.md](tasks/todo.md) – bieżące zadanie; zamknięte zadania są w `tasks/archive/`.
+- [docs/standard-dla-czatu.md](docs/standard-dla-czatu.md) – cały standard i zasady kodu w jednym pliku, do wgrania do projektu na claude.ai (czat nie widzi plików z komputera).
 
 Potrzebny jest Node.js (bez instalowania paczek). Najważniejsze komendy (na Windows w PowerShell możesz użyć `npm.cmd`):
 
